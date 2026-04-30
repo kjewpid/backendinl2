@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import se.yrgo.domain.Call;
 import se.yrgo.domain.Customer;
 
@@ -15,6 +17,7 @@ public class CustomerManagementMockImpl implements CustomerManagementService {
         customerMap.put("OB74", new Customer("OB74", "Fargo Ltd", "some notes"));
         customerMap.put("NV10", new Customer("NV10", "North Ltd", "some other notes"));
         customerMap.put("RM210", new Customer("RM210", "River Ltd", "some more notes"));
+        System.out.println("USING mock SERVICE");
     }
 
 

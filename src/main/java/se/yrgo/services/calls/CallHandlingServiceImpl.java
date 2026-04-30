@@ -1,5 +1,7 @@
 package se.yrgo.services.calls;
 
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import se.yrgo.domain.Action;
 import se.yrgo.domain.Call;
 
@@ -9,6 +11,8 @@ import se.yrgo.services.diary.DiaryManagementService;
 
 import java.util.Collection;
 
+@Service
+@Transactional
 public class CallHandlingServiceImpl implements CallHandlingService {
     private CustomerManagementService customerManagementService;
     private DiaryManagementService diaryService;

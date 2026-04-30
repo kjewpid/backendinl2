@@ -1,18 +1,20 @@
 package se.yrgo.dataaccess;
 
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Repository;
 import se.yrgo.domain.Call;
 import se.yrgo.domain.Customer;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.SQLOutput;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+@Repository
 public class CustomerDaoJdbcTemplateImpl implements CustomerDao {
     private static final String INSERT_SQL = "INSERT INTO CUSTOMER(customerId, companyName, email, telephone, notes) VALUES (?,?,?,?,?)";
     private static final String GET_BY_ID_SQL = "SELECT * FROM CUSTOMER WHERE customerId=?";
@@ -23,34 +25,36 @@ public class CustomerDaoJdbcTemplateImpl implements CustomerDao {
     private static final String GET_ALL_CALLS_BY_ID_SQL = "SELECT * FROM TBL_CALL WHERE customerId=?";
     private static final String INSERT_INTO_CALLS_SQL = "INSERT INTO TBL_CALL(customerId, timeAndDate, notes) VALUES (?,?,?)";
 
-    private JdbcTemplate jdbcTemplate;
+    private final JdbcTemplate jdbcTemplate;
 
+    @Autowired
     public CustomerDaoJdbcTemplateImpl(JdbcTemplate template) {
         this.jdbcTemplate = template;
     }
 
+    @PostConstruct
     public void createTables() {
-        jdbcTemplate.execute(
-                """
-                        CREATE TABLE IF NOT EXISTS CUSTOMER (
-                            customerId VARCHAR(20) PRIMARY KEY,
-                            companyName VARCHAR(100),
-                            email VARCHAR(100),
-                            telephone VARCHAR(50),
-                            notes VARCHAR(255)
-                        );
-                        """
-        );
+        jdbcTemplate.execute("DROP TABLE TBL_CALL IF EXISTS");
+        jdbcTemplate.execute("DROP TABLE CUSTOMER IF EXISTS");
 
-        jdbcTemplate.execute(
-                """
-                        CREATE TABLE IF NOT EXISTS TBL_CALL (
-                            id INTEGER IDENTITY PRIMARY KEY, 
-                            customerId VARCHAR(20),
-                            timeAndDate TIMESTAMP,
-                            notes VARCHAR(255)
-                        );
-                        """);
+        jdbcTemplate.execute("""
+        CREATE TABLE CUSTOMER (
+            customerId VARCHAR(20) PRIMARY KEY,
+            companyName VARCHAR(100),
+            email VARCHAR(100),
+            telephone VARCHAR(50),
+            notes VARCHAR(255)
+        )
+    """);
+
+        jdbcTemplate.execute("""
+        CREATE TABLE TBL_CALL (
+            id INTEGER IDENTITY PRIMARY KEY,
+            customerId VARCHAR(20),
+            timeAndDate TIMESTAMP,
+            notes VARCHAR(255)
+        )
+    """);
     }
 
     @Override
